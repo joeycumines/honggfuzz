@@ -95,7 +95,9 @@ ifeq ($(OS)$(findstring Microsoft,$(KERNEL)),Linux) # matches Linux but excludes
     endif
 
 # OS Linux
-else ifeq ($(OS),Darwin)
+# The CrashWrangler objects that the native code links with are for Intel only,
+# so a Mac with an Apple chip uses the POSIX code below.
+else ifeq ($(OS)$(filter arm64,$(MARCH)),Darwin)
     ARCH := DARWIN
 
     ARCH_SRCS := $(sort $(patsubst $(SRCDIR)/%,%,$(wildcard $(SRCDIR)/mac/*.c)) mac/mach_excServer.c mac/mach_excUser.c)
@@ -187,8 +189,11 @@ else
         ARCH_CFLAGS += -m64 -D_POSIX_C_SOURCE=200809L -D__EXTENSIONS__=1
 	ARCH_LDFLAGS += -m64 -lkstat -lsocket -lnsl -lkvm
     endif
+    # macOS has neither libatomic nor librt. It has their functions in libSystem.
+    ifneq ($(REALOS),Darwin)
     ifneq ($(OS),Linux)
         ARCH_LDFLAGS += -latomic
+    endif
     endif
     ifneq ($(REALOS),OpenBSD)
     ifneq ($(REALOS),Darwin)
