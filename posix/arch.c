@@ -215,7 +215,10 @@ bool arch_launchChild(run_t* run) {
         LOG_W("cannot set posix_spawn flags");
     }
 
+    /* POSIX_SPAWN_SETEXEC replaces this process, and the alarm would kill the new program. */
+    alarm(0);
     int status = posix_spawn(NULL, run->args[0], NULL, &attrs, (char* const*)run->args, environ);
+    alarm(1);
 
     posix_spawnattr_destroy(&attrs);
 
