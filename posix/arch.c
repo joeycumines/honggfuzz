@@ -87,6 +87,10 @@ struct {
     [SIGABRT].important = true,
     [SIGABRT].descr     = "SIGABRT",
 
+    /* __builtin_trap() on AArch64. Nothing here uses ptrace, so it is the program's own. */
+    [SIGTRAP].important = true,
+    [SIGTRAP].descr     = "SIGTRAP",
+
     /* Is affected from tmout_vtalrm flag */
     [SIGVTALRM].important = false,
     [SIGVTALRM].descr     = "SIGVTALRM-TMOUT",
@@ -353,9 +357,12 @@ void arch_reapKill(void) {
 #endif
 }
 
-bool arch_archInit(honggfuzz_t* hfuzz HF_ATTR_UNUSED) {
+bool arch_archInit(honggfuzz_t* hfuzz) {
     /* Make %'d work */
     setlocale(LC_NUMERIC, "en_US.UTF-8");
+
+    /* Default is false */
+    arch_sigs[SIGVTALRM].important = hfuzz->timing.tmoutVTALRM;
 
     return true;
 }
